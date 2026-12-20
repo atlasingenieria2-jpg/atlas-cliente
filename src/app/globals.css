@@ -1,0 +1,910 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Design system (T2.2), per the atlas-design skill: semantic tokens mapped to the brand palette,
+   one light theme (no dark variant; the footer inverts with data-surface="ink"), radii of 2 px
+   at most, Archivo + JetBrains Mono, fluid type roles and the page grid. Components use the
+   semantic tokens only (bg-background, text-muted-foreground…), never the palette directly. */
+
+@theme inline {
+  --font-sans: var(--font-archivo), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  /* Semantic colors (shadcn) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-client-placeholder: var(--client-placeholder);
+  /* Brand palette (T1.3); the neutrals replace Tailwind's default neutral scale. For SVG,
+     scripts and dev pages: components use the semantic colors above */
+  --color-brand-black: var(--brand-black);
+  --color-brand-graphite: var(--brand-graphite);
+  --color-brand-red: var(--brand-red);
+  --color-brand-red-strong: var(--brand-red-strong);
+  --color-neutral-50: var(--neutral-50);
+  --color-neutral-100: var(--neutral-100);
+  --color-neutral-200: var(--neutral-200);
+  --color-neutral-300: var(--neutral-300);
+  --color-neutral-400: var(--neutral-400);
+  --color-neutral-500: var(--neutral-500);
+  --color-neutral-600: var(--neutral-600);
+  --color-neutral-700: var(--neutral-700);
+  --color-neutral-800: var(--neutral-800);
+  --color-neutral-900: var(--neutral-900);
+  --color-neutral-950: var(--neutral-950);
+  /* Straight reads as structural: 2 px at most, whatever radius a component asks for */
+  --radius-xs: 1px;
+  --radius-sm: 1px;
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
+}
+
+@theme {
+  /* Motion curves of the skill, as Tailwind's ease-out / ease-in-out: exit (content that
+     arrives and settles) and between states */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:root {
+  --radius: 2px;
+  /* Brand palette (T1.3), measured in references/logos/atlas-logo.png: black, graphite (right half
+     of the symbol) and red (triangle). The logo SVGs in src/assets/brand use these tokens.
+     Contrast of every pair: pnpm brand:contrast */
+  --brand-black: #000000;
+  --brand-graphite: #565553; /* oklch(0.45 0.0035 84.6) */
+  --brand-red: #e50005; /* oklch(0.579 0.237 28.9) */
+  --brand-red-strong: oklch(0.5 0.205 28.9); /* hover and pressed red surfaces, and red text on tinted bands (brand red: 4.4) */
+  /* Neutrals derived from the graphite: its warm hue (84.6) at a barely visible chroma. 600 = graphite */
+  --neutral-50: oklch(0.985 0.0015 84.6);
+  --neutral-100: oklch(0.967 0.002 84.6);
+  --neutral-200: oklch(0.925 0.0025 84.6);
+  --neutral-300: oklch(0.87 0.003 84.6);
+  --neutral-400: oklch(0.71 0.0035 84.6);
+  --neutral-500: oklch(0.53 0.0035 84.6);
+  --neutral-600: oklch(0.45 0.0035 84.6);
+  --neutral-700: oklch(0.37 0.003 84.6);
+  --neutral-800: oklch(0.28 0.0025 84.6);
+  --neutral-900: oklch(0.21 0.002 84.6);
+  --neutral-950: oklch(0.15 0.0015 84.6);
+
+  /* Semantic tokens, surface paper (white). paper-alt is bg-muted */
+  --background: oklch(1 0 0);
+  --foreground: var(--neutral-950);
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --primary: var(--brand-red); /* one CTA per screen */
+  --primary-foreground: oklch(1 0 0);
+  --primary-hover: var(--brand-red-strong);
+  --secondary: var(--neutral-100); /* fills (Badge); the secondary button is Button variant outline */
+  --secondary-foreground: var(--neutral-950);
+  --secondary-hover: var(--neutral-200);
+  --muted: var(--neutral-50); /* surface paper-alt */
+  --muted-foreground: var(--neutral-600); /* graphite: secondary text and labels */
+  --accent: var(--neutral-100);
+  --accent-foreground: var(--neutral-950);
+  --destructive: var(--brand-red-strong); /* form errors, always with text */
+  --border: var(--neutral-200); /* decorative hairlines */
+  --input: var(--neutral-500); /* form field borders (≥ 3:1) */
+  --ring: var(--neutral-950);
+
+  /* Color scale of the structural analysis (hero models, T1.2): the visual signature, used sparingly (D7) */
+  --field-blue: oklch(0.47 0.3 264);
+  --field-cyan: oklch(0.83 0.15 210);
+  --field-green: oklch(0.8 0.25 143);
+  --field-yellow: oklch(0.93 0.19 104);
+  --field-red: oklch(0.63 0.25 30);
+  /* Office maps (T1.5): quiet neutrals with a cool water tint; the marker is the only red */
+  --map-land: var(--neutral-100);
+  --map-water: oklch(0.88 0.03 240);
+  --map-road-major: var(--neutral-600);
+  --map-road: var(--neutral-500);
+  --map-road-minor: var(--neutral-400);
+  --map-marker: var(--brand-red);
+  /* Client grid (T3.5): the typographic placeholder of a client without a logo, in a neutral
+     gray */
+  --client-placeholder: var(--neutral-500);
+}
+
+/* Surface ink (footer): inverts the neutral tokens for everything inside. Red stays red,
+   but on ink it is for large text and graphics only; there are no forms on ink, so
+   --destructive is not inverted. Unlayered like :root, so it wins over it on any element */
+[data-surface="ink"] {
+  --background: var(--neutral-950);
+  --foreground: var(--neutral-50);
+  --card: var(--neutral-950);
+  --card-foreground: var(--neutral-50);
+  --popover: var(--neutral-950);
+  --popover-foreground: var(--neutral-50);
+  --secondary: var(--neutral-800);
+  --secondary-foreground: var(--neutral-50);
+  --secondary-hover: var(--neutral-700);
+  --muted: var(--neutral-900);
+  --muted-foreground: var(--neutral-400);
+  --accent: var(--neutral-800);
+  --accent-foreground: var(--neutral-50);
+  --border: var(--neutral-800);
+  --input: var(--neutral-400);
+  --ring: var(--neutral-50);
+}
+
+@layer base {
+  /* In the base layer, so a bg-* or text-* utility on the same element still wins */
+  [data-surface="ink"] {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    /* The fixed header (72 px once scrolled, the size it has wherever an anchor lands; 128 px only
+       at the very top from lg): anchors and keyboard focus land below it (WCAG 2.4.11).
+       No smooth scrolling (atlas-design) */
+    scroll-padding-top: 4.5rem;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  /* Focus: a 2 px ring in foreground with a 2 px offset (light on ink), everywhere. Components
+     do not replace it with box-shadow rings */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Type roles (atlas-design): fluid from 360 to 1440 px. Utilities instead of --text-* tokens
+   because they also set width (font-stretch), tracking and wrapping, and so `cn` never mistakes
+   them for a text color. A type-* role is never combined with text-{size}, leading-*, tracking-*
+   or font-stretch (their order against Tailwind utilities differs per role): a missing case
+   becomes a new role. Display (h1, h2, figures) is Archivo expanded, the echo of the "ATLAS"
+   wordmark; units never go uppercase ("80 M" reads as mega): uppercase is the label role only */
+@utility type-h1 {
+  font-size: clamp(2.375rem, 1.667rem + 3.148vw, 4.5rem);
+  line-height: 1.04;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-stretch: 120%;
+  text-wrap: balance;
+}
+@utility type-h2 {
+  font-size: clamp(1.875rem, 1.5rem + 1.667vw, 3rem);
+  line-height: 1.1;
+  font-weight: 500;
+  /* 110 % on mobile: a long title (services) takes 5 lines at 120 % */
+  letter-spacing: -0.015em;
+  font-stretch: 110%;
+  text-wrap: balance;
+  @variant md {
+    letter-spacing: -0.02em;
+    font-stretch: 120%;
+  }
+}
+@utility type-h3 {
+  font-size: clamp(1.25rem, 1.167rem + 0.37vw, 1.5rem);
+  line-height: 1.25;
+  font-weight: 500;
+  text-wrap: balance;
+}
+@utility type-lead {
+  font-size: clamp(1.125rem, 1.083rem + 0.185vw, 1.25rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+@utility type-body {
+  font-size: clamp(1rem, 0.979rem + 0.093vw, 1.0625rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+/* The second term of min() only bites below 360 px: "+850.000 m²" (5.8 em) must fit its cell of
+   the 2 × 2 stats band, (100vw − 40 px margins) / 2 − 12 px of padding, down to 320 px. It is
+   never the smaller term from 360 px up, so the scale from 360 to 1440 px is unchanged */
+@utility type-figure {
+  font-size: clamp(1.25rem, min(1rem + 2.222vw, 8.6vw - 0.375rem), 3rem);
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-stretch: 120%;
+  font-variant-numeric: tabular-nums;
+}
+@utility type-small {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+/* Controls: buttons, form labels and legends (15 px, 500). Line height 1.25 */
+@utility type-control {
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  font-weight: 500;
+}
+/* type-mono and type-label share a 20 px line, so a label and a data line set side by side
+   (the standard and the model data in the hero) keep their hairlines level */
+/* Data with units (key figure, model data line, card location): case as in the content */
+@utility type-mono {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.01em;
+}
+/* Section, figure and standard labels: uppercase words, never units */
+@utility type-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Page grid: 4 / 8 / 12 columns, margins of 20 / 40 / 64 px, gutters of 16 / 24 px, content up
+   to 1280 px. container-page sets the margins; grid-page the columns inside it. container-page
+   carries no borders or backgrounds: they go on the full-width section around it, so a hairline
+   runs edge to edge */
+@utility container-page {
+  width: 100%;
+  max-width: calc(80rem + 2 * 4rem);
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @variant md {
+    padding-inline: 2.5rem;
+  }
+  @variant xl {
+    padding-inline: 4rem;
+  }
+}
+@utility grid-page {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 1rem;
+  @variant md {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+  @variant xl {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+/* Vertical rhythm, the same in every section: 64 px on mobile, 112 px on desktop */
+@utility section-y {
+  padding-block: 4rem;
+  @variant xl {
+    padding-block: 7rem;
+  }
+}
+/* Top half of section-y, for a section followed by another on the same surface: the next
+   section's own top padding is the space between both (twice section-y would leave 224 px) */
+@utility section-t {
+  padding-top: 4rem;
+  @variant xl {
+    padding-top: 7rem;
+  }
+}
+/* Hairlines: separate with a 1 px line and space, not with boxes */
+@utility hairline-t {
+  border-top: 1px solid var(--border);
+}
+@utility hairline-b {
+  border-bottom: 1px solid var(--border);
+}
+/* Color transitions without outline-color (transition-colors would fade the focus ring in) */
+@utility transition-surface {
+  transition-property: background-color, color, border-color, text-decoration-color, fill, stroke;
+  transition-duration: var(--tw-duration, 150ms);
+  transition-timing-function: var(--tw-ease, var(--ease-in-out));
+}
+
+/* Hero structure models (T1.2): SVG generated by src/features/hero/models/render.ts.
+   Bars are strokes, faces (class m) are filled mesh. The color comes from the field step
+   (f0 blue … f15 red) darkened by the shading level (s0 lit … s5 dark); faces also get a
+   specular gloss toward white (g1 … g5). Each path sets its
+   own --field-color, so setting it on the <svg> has no effect: to turn a model gray (T3.1),
+   override the five --field-* tokens on the <svg> (they are inherited) or target the paths
+   with a more specific selector. --field-color is not registered with @property, so a
+   color sweep transitions stroke/fill, not the variable. */
+@layer components {
+  .structure-model path {
+    --gloss: 0%;
+    fill: none;
+    stroke: color-mix(in oklch, var(--field-color), black var(--shade));
+    stroke-linecap: round;
+  }
+  .structure-model path.m {
+    fill: color-mix(in oklch, color-mix(in oklch, var(--field-color), black var(--shade)), white var(--gloss));
+    stroke: color-mix(in oklch, color-mix(in oklch, var(--field-color), black calc(var(--shade) + 14%)), white var(--gloss));
+    stroke-width: 0.6;
+    stroke-linejoin: round;
+  }
+  .structure-model .s0 { --shade: 0%; }
+  .structure-model .s1 { --shade: 6%; }
+  .structure-model .s2 { --shade: 12%; }
+  .structure-model .s3 { --shade: 18%; }
+  .structure-model .s4 { --shade: 25%; }
+  .structure-model .s5 { --shade: 33%; }
+  .structure-model .g1 { --gloss: 6%; }
+  .structure-model .g2 { --gloss: 12%; }
+  .structure-model .g3 { --gloss: 19%; }
+  .structure-model .g4 { --gloss: 27%; }
+  .structure-model .g5 { --gloss: 36%; }
+  .structure-model .f0 { --field-color: var(--field-blue); }
+  .structure-model .f1 { --field-color: color-mix(in oklch, var(--field-blue), var(--field-cyan) 27%); }
+  .structure-model .f2 { --field-color: color-mix(in oklch, var(--field-blue), var(--field-cyan) 53%); }
+  .structure-model .f3 { --field-color: color-mix(in oklch, var(--field-blue), var(--field-cyan) 80%); }
+  .structure-model .f4 { --field-color: color-mix(in oklch, var(--field-cyan), var(--field-green) 7%); }
+  .structure-model .f5 { --field-color: color-mix(in oklch, var(--field-cyan), var(--field-green) 33%); }
+  .structure-model .f6 { --field-color: color-mix(in oklch, var(--field-cyan), var(--field-green) 60%); }
+  .structure-model .f7 { --field-color: color-mix(in oklch, var(--field-cyan), var(--field-green) 87%); }
+  .structure-model .f8 { --field-color: color-mix(in oklch, var(--field-green), var(--field-yellow) 13%); }
+  .structure-model .f9 { --field-color: color-mix(in oklch, var(--field-green), var(--field-yellow) 40%); }
+  .structure-model .f10 { --field-color: color-mix(in oklch, var(--field-green), var(--field-yellow) 67%); }
+  .structure-model .f11 { --field-color: color-mix(in oklch, var(--field-green), var(--field-yellow) 93%); }
+  .structure-model .f12 { --field-color: color-mix(in oklch, var(--field-yellow), var(--field-red) 20%); }
+  .structure-model .f13 { --field-color: color-mix(in oklch, var(--field-yellow), var(--field-red) 47%); }
+  .structure-model .f14 { --field-color: color-mix(in oklch, var(--field-yellow), var(--field-red) 73%); }
+  .structure-model .f15 { --field-color: var(--field-red); }
+}
+
+/* Hero loop (T3.1): HeroLoop stacks the three models as .hero-layer in .hero-stage and moves
+   each through its phases (data-phase). Every moving phase runs a "clock" animation on the layer
+   (hero-clock-<phase>) whose animationend moves the loop on, so a pause is only
+   animation-play-state. The elements animate with a delay of --i (their assembly stage, inline
+   from render.ts) × the step of the phase: built in gray from the foundation up, then the color map
+   sweeps in in the same order. Their rules read data-paths (set only in build and analyze), never
+   data-phase: a phase change without element animations then restyles only the layer (T6.4). Static, complete and in color without JS (the server render)
+   and with reduced motion: everything that moves is inside no-preference. */
+@layer components {
+  .hero-stage {
+    --model-raw: var(--neutral-300);
+    position: relative;
+    container-type: size;
+    /* Never taller than the viewport leaves under the header and the data line. Square on
+       desktop; under the text (mobile and tablet) shorter, so the wide models (the bridge is
+       1000 × 732) do not leave a band of white above them and, on mobile, the data line with the
+       standard and the pause button stays above the fold at 360 × 800 */
+    height: min(85cqw, max(18rem, 100svh - 10.5rem - var(--site-header-h)));
+    @media (width >= 48rem) {
+      height: min(75cqw, max(18rem, 100svh - 10.5rem - var(--site-header-h)));
+    }
+    @media (width >= 80rem) {
+      height: min(100cqw, max(18rem, 100svh - 10.5rem - var(--site-header-h)));
+    }
+  }
+  /* Each layer has its model's proportions and fits the stage, standing on its bottom edge,
+     so the dimension's HTML label can be placed in % of the viewBox */
+  .hero-layer {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    margin-inline: auto;
+    width: min(100cqw, 100cqh * var(--ratio));
+    aspect-ratio: var(--ratio);
+  }
+  /* content-visibility (T6.3): the two models waiting their turn (~2.200 elements against the
+     active one's ~340) are skipped by style, layout and paint. Hidden only, every page-wide style
+     recalc went through them too: opening the menu took ~300 ms with CPU ×4, now ~130 */
+  .hero-layer[data-phase="idle"] {
+    visibility: hidden;
+    content-visibility: hidden;
+  }
+  .hero-layer > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .hero-dimension {
+    pointer-events: none;
+  }
+  /* A halo in the paper's color under the dimension line: where it crosses the model (the
+     bridge's piles) it interrupts what lies behind, as in a drawing */
+  .hero-dimension .hero-dimension-halo [data-part] {
+    stroke-width: 5;
+  }
+  /* Only under the line itself: at the ticks and extension lines it would bite the supports */
+  .hero-dimension .hero-dimension-halo [data-part]:not([data-part="dimension"]) {
+    display: none;
+  }
+  .hero-dimension-label {
+    position: absolute;
+    white-space: nowrap;
+  }
+  .hero-dimension-label[data-drawn="false"] {
+    opacity: 0;
+  }
+  /* The gray of the "not yet analyzed" model, with the same shading and gloss */
+  .hero-layer .structure-model path {
+    --raw-stroke: color-mix(in oklch, var(--model-raw), black var(--shade));
+  }
+  .hero-layer .structure-model path.m {
+    --raw-fill: color-mix(in oklch, color-mix(in oklch, var(--model-raw), black var(--shade)), white var(--gloss));
+    --raw-stroke: color-mix(in oklch, color-mix(in oklch, var(--model-raw), black calc(var(--shade) + 14%)), white var(--gloss));
+  }
+
+  /* Texts that change with the model (standard, data line), stacked in one cell */
+  .hero-swap {
+    display: grid;
+  }
+  .hero-swap > * {
+    grid-area: 1 / 1;
+  }
+  .hero-swap > [data-current="false"] {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-swap > * {
+      transition:
+        opacity 400ms var(--ease-in-out),
+        filter 400ms var(--ease-in-out);
+    }
+    .hero-swap > [data-current="false"] {
+      filter: blur(4px);
+    }
+    /* The label after the dimension line (DimensionLine: 600 ms); gone first when it is erased */
+    .hero-dimension-label {
+      transition: opacity 300ms var(--ease-out) 450ms;
+    }
+    .hero-dimension-label[data-drawn="false"] {
+      transition-duration: 150ms;
+      transition-delay: 0ms;
+    }
+
+    /* Clocks: the lengths of the phases (build and analyze as TIMING in HeroLoop) */
+    .hero-layer[data-phase="build"] { animation: hero-clock-build 2400ms linear; }
+    .hero-layer[data-phase="analyze"] { animation: hero-clock-analyze 1600ms linear; }
+    .hero-layer[data-phase="measure"] { animation: hero-clock-measure 900ms linear; }
+    .hero-layer[data-phase="hold"] { animation: hero-clock-hold 4000ms linear; }
+    .hero-layer[data-phase="exit"] { animation: hero-clock-exit 600ms var(--ease-out) forwards; }
+
+    /* Build: in gray; bars drawn from their first end (pathLength 1), faces faded in */
+    .hero-layer[data-paths="build"] .structure-model path {
+      stroke: var(--raw-stroke);
+      stroke-dasharray: 1 2;
+      animation: hero-draw 500ms var(--ease-out) calc(var(--i, 0) * var(--build-step)) both;
+    }
+    .hero-layer[data-paths="build"] .structure-model path.m {
+      fill: var(--raw-fill);
+      stroke-dasharray: none;
+      animation-name: hero-appear;
+    }
+    /* Analyze: each element turns from gray to its color, in the assembly order */
+    .hero-layer[data-paths="analyze"] .structure-model path {
+      animation: hero-analyze-bar 600ms var(--ease-in-out) calc(var(--i, 0) * var(--analyze-step)) both;
+    }
+    .hero-layer[data-paths="analyze"] .structure-model path.m {
+      animation-name: hero-analyze-face;
+    }
+
+    /* Paused: the clock and every element freeze where they are. !important: the phase rules'
+       animation shorthand resets the play state to running, with equal or higher specificity.
+       The short transitions (dimension line, swapped texts, < 1 s) are not paused */
+    .hero-stage[data-paused] .hero-layer,
+    .hero-stage[data-paused] .hero-layer .structure-model path {
+      animation-play-state: paused !important;
+    }
+
+    /* The text column enters once on load: a short rise, never from opacity 0 (the h1 is the LCP) */
+    .hero-intro {
+      animation: hero-intro 400ms var(--ease-out) both;
+    }
+  }
+}
+
+@keyframes hero-intro {
+  from { translate: 0 0.625rem; }
+}
+@keyframes hero-draw {
+  from { stroke-dashoffset: 1.05; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes hero-appear {
+  from { opacity: 0; }
+}
+@keyframes hero-analyze-bar {
+  from { stroke: var(--raw-stroke); }
+}
+@keyframes hero-analyze-face {
+  from { stroke: var(--raw-stroke); fill: var(--raw-fill); }
+}
+/* Clocks: nothing visible changes (opacity stays 1), but their animationend moves the loop on */
+@keyframes hero-clock-build { to { opacity: 1; } }
+@keyframes hero-clock-analyze { to { opacity: 1; } }
+@keyframes hero-clock-measure { to { opacity: 1; } }
+@keyframes hero-clock-hold { to { opacity: 1; } }
+@keyframes hero-clock-exit { to { opacity: 0; } }
+
+/* Office maps (T1.5): SVG path data from src/assets/maps/officeMaps.ts, drawn by OfficeMap
+   (the layers served by /api/office-maps/[id], T6.4).
+   Areas are filled; lines keep their width in CSS pixels at any map size (non-scaling
+   stroke), except the rivers drawn from their centerline (their width, in meters, is set
+   inline). The marker is an HTML overlay with a fixed size, centered on its position. */
+@layer components {
+  .office-map .land { fill: var(--map-land); }
+  .office-map :is(.sea, .water) { fill: var(--map-water); }
+  .office-map .line {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .office-map .canals { stroke: var(--map-water); stroke-width: 1.5; }
+  .office-map .rivers { stroke: var(--map-water); stroke-width: 2.5; }
+  .office-map .roadsTertiary { stroke: var(--map-road-minor); stroke-width: 0.5; }
+  .office-map .roadsSecondary { stroke: var(--map-road-minor); stroke-width: 0.9; }
+  .office-map .roadsPrimary { stroke: var(--map-road); stroke-width: 1.25; }
+  .office-map .roadsMajor { stroke: var(--map-road-major); stroke-width: 2; }
+  /* The layers arrive by fetch (OfficeMapLayers, T6.4), usually before the map is in view:
+     if the visitor got there first, they fade in instead of popping */
+  @media (prefers-reduced-motion: no-preference) {
+    .office-map .layers > path {
+      transition: opacity 400ms var(--ease-out);
+      @starting-style { opacity: 0; }
+    }
+  }
+  /* A small map (~213 px in the three columns at 768) keeps its strokes in px while the
+     streets draw closer: the finest layer fades so Bogotá doesn't turn into texture (T3.6) */
+  .office-map { container-type: inline-size; }
+  @container (width < 18rem) {
+    .office-map .roadsTertiary { opacity: 0.45; }
+  }
+  .office-map .marker {
+    position: absolute;
+    width: 0.875rem;
+    height: 0.875rem;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--map-marker);
+    box-shadow:
+      0 0 0 2px var(--map-land),
+      0 0 0 0.875rem color-mix(in oklch, var(--map-marker), transparent 84%);
+  }
+  /* Pending address: a hollow ring with a dashed halo, not a pinpoint */
+  .office-map .marker.pending {
+    background: var(--map-land);
+    border: 3px solid var(--map-marker);
+    box-shadow: none;
+  }
+  .office-map .marker.pending::before {
+    content: "";
+    position: absolute;
+    inset: calc(-0.875rem + -3px);
+    border: 1.5px dashed var(--map-marker);
+    border-radius: 50%;
+  }
+}
+
+/* Site header (T2.4, src/components/layout/SiteHeader.tsx, D13): fixed, with the client's
+   stacked logo (symbol, "ATLAS" and the subtitle). Its full height is --site-header-h, which
+   main (site-main-offset) and the hero's stage also read:
+   - Base: 72 px with the logo at 56 px (the subtitle is texture at that size). With scroll-driven
+     animations it starts without the hairline and compacts to 56 px over the first 16 px of
+     scroll, the logo to 44 px (the link keeps its 44 px target).
+   - Tall (from lg and 800 px of height, with scroll-driven animations): 136 px with the logo at
+     112 px, where the subtitle reads (~6 px), compacting to 72 px over the first 64 px of scroll,
+     the logo to 56 px. Each range equals the height the header loses, so the page and the header
+     move together. On a short landscape screen (1024 × 768, 1280 × 720) it would eat the hero.
+   - Without support, or on a short screen, it stays at 72 px: never a 136 px fixed band.
+   - Reduced motion: the same two states, switched at once at the end of the range (steps).
+   The scale goes on the logo's link (.site-header-brand), so its hit area shrinks with it */
+@layer base {
+  :root {
+    --site-header-h: 4.5rem;
+  }
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    @media (width >= 64rem) and (height >= 50rem) {
+      :root {
+        --site-header-h: 8.5rem;
+      }
+    }
+  }
+}
+@utility site-main-offset {
+  padding-top: var(--site-header-h);
+}
+@layer components {
+  .site-header {
+    height: var(--site-header-h);
+    border-bottom: 1px solid var(--border);
+  }
+  .site-header-logo {
+    height: 3.5rem;
+  }
+  .site-header-brand {
+    transform-origin: left center;
+  }
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    .site-header,
+    .site-header-brand {
+      animation-timeline: scroll(block root);
+      animation-range: 0 1rem;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+    .site-header {
+      animation-name: site-header-compact;
+    }
+    .site-header-brand {
+      animation-name: site-header-brand;
+    }
+    @media (width >= 64rem) and (height >= 50rem) {
+      .site-header {
+        animation-name: site-header-compact-tall;
+        animation-range: 0 4rem;
+      }
+      .site-header-brand {
+        animation-name: site-header-brand-tall;
+        animation-range: 0 4rem;
+      }
+      .site-header-logo {
+        height: 7rem;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .site-header,
+      .site-header-brand {
+        animation-timing-function: steps(1, end);
+      }
+    }
+  }
+}
+@keyframes site-header-compact {
+  from { height: 4.5rem; border-bottom-color: transparent; }
+  to { height: 3.5rem; border-bottom-color: var(--border); }
+}
+@keyframes site-header-compact-tall {
+  from { height: 8.5rem; border-bottom-color: transparent; }
+  to { height: 4.5rem; border-bottom-color: var(--border); }
+}
+/* 56 → 44 px */
+@keyframes site-header-brand {
+  to { scale: 0.7857; }
+}
+/* 112 → 56 px */
+@keyframes site-header-brand-tall {
+  to { scale: 0.5; }
+}
+
+/* Dimension lines (T2.3, src/components/Annotation.tsx). Static and complete by default; the
+   drawing is opted into with prefers-reduced-motion: no-preference. The ticks are a little
+   heavier, as in a drawing set. */
+@layer components {
+  :is(.annotation, .dimension-line) [data-part] {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1;
+  }
+  :is(.annotation, .dimension-line) [data-part="tick"] {
+    stroke-width: 1.5;
+  }
+
+  /* DimensionLine (inside a host SVG, 1 px at any scale): drawn in and out by the host through
+     data-drawn, with scale (dashes would be laid out in screen pixels, see the component).
+     Extension lines grow from the measured point, then the line from its middle, then the ticks */
+  .dimension-line [data-part] {
+    vector-effect: non-scaling-stroke;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .dimension-line[data-side="positive"] [data-part="extension"] {
+    transform-origin: 50% 0%;
+  }
+  .dimension-line[data-side="negative"] [data-part="extension"] {
+    transform-origin: 50% 100%;
+  }
+  .dimension-line[data-drawn="false"] [data-part="extension"] {
+    scale: 1 0;
+  }
+  .dimension-line[data-drawn="false"] [data-part="dimension"] {
+    scale: 0 1;
+  }
+  .dimension-line[data-drawn="false"] [data-part="tick"] {
+    scale: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dimension-line [data-part] {
+      transition: scale 300ms var(--ease-out);
+    }
+    .dimension-line [data-part="dimension"] {
+      transition-duration: 450ms;
+      transition-delay: 150ms;
+    }
+    .dimension-line [data-part="tick"] {
+      transition-duration: 150ms;
+      transition-delay: 550ms;
+    }
+    /* Erased in reverse: ticks, line, extension lines */
+    .dimension-line[data-drawn="false"] [data-part="tick"] {
+      transition-delay: 0ms;
+    }
+    .dimension-line[data-drawn="false"] [data-part="dimension"] {
+      transition-delay: 100ms;
+    }
+    .dimension-line[data-drawn="false"] [data-part="extension"] {
+      transition-delay: 450ms;
+    }
+  }
+
+  /* Annotation (HTML, no viewBox): every stroke has pathLength 1, so a dash of 1 shows it whole
+     at offset 0 and hides it at offset 1. Drawn as it scrolls into view, finished well before
+     the middle of the screen; each part takes its slice of the same range through its keyframes.
+     An annotation in the last ~30 % of a viewport of the page (footer) may never finish: there,
+     use a data line instead */
+  .annotation [data-part]:not([data-part="tick"]) {
+    shape-rendering: crispEdges;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .annotation {
+        view-timeline: --annotation block;
+      }
+      .annotation [data-part] {
+        /* Only here: the static fallback never depends on pathLength support */
+        stroke-dasharray: 1;
+        animation: annotation-dimension linear both;
+        animation-timeline: --annotation;
+        animation-range: cover 5% cover 30%;
+      }
+      .annotation [data-part="extension"] {
+        animation-name: annotation-extension;
+      }
+      .annotation [data-part="tick"] {
+        animation-name: annotation-tick;
+      }
+    }
+  }
+}
+@keyframes annotation-extension {
+  0% { stroke-dashoffset: 1; animation-timing-function: var(--ease-out); }
+  30%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes annotation-dimension {
+  0%, 20% { stroke-dashoffset: 1; animation-timing-function: var(--ease-out); }
+  85%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes annotation-tick {
+  0%, 80% { stroke-dashoffset: 1; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* Lightbox of the analysis gallery (T4.2, ProjectGallery): a native modal <dialog>. Per Modern
+   Web Guidance, scroll over the backdrop or inside the panel never reaches the page (progressive
+   enhancement; the page is not locked with overflow on html/body). Opens in 250 ms with a fade
+   and 8 px of rise (@starting-style), closes with a fade; nothing with reduced motion */
+@layer components {
+  .lightbox:modal {
+    overscroll-behavior: contain;
+  }
+  .lightbox::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lightbox,
+    .lightbox::backdrop {
+      transition-property: opacity, translate, overlay, display;
+      transition-duration: 250ms;
+      transition-timing-function: var(--ease-out);
+      transition-behavior: allow-discrete;
+    }
+    .lightbox:not([open]),
+    .lightbox:not([open])::backdrop {
+      opacity: 0;
+    }
+    @starting-style {
+      .lightbox[open] {
+        opacity: 0;
+        translate: 0 8px;
+      }
+      .lightbox[open]::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+}
+
+/* Mobile menu (T6.3, MobileMenu): a native modal <dialog> as a sheet from the right edge, full
+   height, up to 20rem (85vw on a phone, so the page peeks out: the affordance to tap outside).
+   Same scroll containment as the lightbox (no lock on html/body, which relaid the whole page).
+   250 ms: the backdrop fades; the sheet slides in opaque, or only fades with reduced motion */
+@layer components {
+  .nav-sheet {
+    inset: 0 0 0 auto;
+    width: min(20rem, 85vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--border);
+    overscroll-behavior: contain;
+  }
+  .nav-sheet::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .nav-sheet,
+  .nav-sheet::backdrop {
+    transition-property: opacity, translate, overlay, display;
+    transition-duration: 250ms;
+    transition-timing-function: var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+  /* The backdrop always fades. The sheet slides in opaque (half transparent while it moved, the
+     hero's title showed through it); with reduced motion it only fades */
+  .nav-sheet:not([open])::backdrop {
+    opacity: 0;
+  }
+  @starting-style {
+    .nav-sheet[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-sheet:not([open]) {
+      opacity: 0;
+    }
+    @starting-style {
+      .nav-sheet[open] {
+        opacity: 0;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nav-sheet:not([open]) {
+      translate: 100% 0;
+    }
+    @starting-style {
+      .nav-sheet[open] {
+        translate: 100% 0;
+      }
+    }
+  }
+}
+
+/* Card → detail (T4.2, ProjectCoverTransition): the cover morphs from its 16:9 box into its own
+   proportion. The snapshots fill the group and crop (cover) instead of stretching between both
+   ratios. The overlay lets clicks through to the live page. Reduced motion: no animation */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.project-cover) {
+  animation-duration: 400ms;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(.project-cover),
+::view-transition-new(.project-cover) {
+  height: 100%;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
