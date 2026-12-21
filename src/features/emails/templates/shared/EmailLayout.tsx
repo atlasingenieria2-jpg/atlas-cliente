@@ -7,7 +7,7 @@ import { emailTheme as t } from "./theme";
 
 type EmailLayoutProps = {
   preview: string; // inbox preview text (shown next to the subject)
-  logoUrl: string; // absolute PNG URL: it depends on the environment, templates never read env
+  logoUrl: string; // the sender passes it: cid: of the inline logo when sending, /static/ in the preview
   children: ReactNode;
 };
 

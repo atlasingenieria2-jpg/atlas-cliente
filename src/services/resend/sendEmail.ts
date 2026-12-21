@@ -7,6 +7,9 @@ import { env } from "@/data/env/server";
 import { reportError } from "@/lib/reportError";
 import { resend } from "./resend";
 
+/** An image embedded in the email, referenced from the HTML as `cid:<contentId>` */
+export type InlineImage = { contentId: string; filename: string; contentType: string; base64: string };
+
 type SendEmailParams = {
   to: string | string[];
   subject: string;
@@ -17,6 +20,7 @@ type SendEmailParams = {
   // Same key within Resend's idempotency window (24 h) => the email is sent only once.
   // Protects against double submits. Format: "<event>/<id>", at most 256 characters.
   idempotencyKey?: string;
+  inlineImages?: InlineImage[];
 };
 
 export type SendEmailResult = { error: false; message: string; id: string } | { error: true; message: string };
@@ -38,7 +42,14 @@ const PLAIN_TEXT = {
 } as const;
 
 // Never throws: returns { error, message } like the rest of the project.
-export async function sendEmail({ to, subject, react, replyTo, idempotencyKey }: SendEmailParams): Promise<SendEmailResult> {
+export async function sendEmail({
+  to,
+  subject,
+  react,
+  replyTo,
+  idempotencyKey,
+  inlineImages,
+}: SendEmailParams): Promise<SendEmailResult> {
   // Allowed outside Vercel Production (env.CONTACT_TO_EMAIL and friends are optional there)
   if (!resend || !env.RESEND_FROM_EMAIL) {
     reportError("Resend is not configured: set RESEND_API_KEY and RESEND_FROM_EMAIL", { idempotencyKey });
@@ -61,6 +72,13 @@ export async function sendEmail({ to, subject, react, replyTo, idempotencyKey }:
         html,
         text,
         replyTo: replyTo ?? site.email,
+        // With a contentId Resend sends the attachment inline (Content-Disposition: inline)
+        attachments: inlineImages?.map(({ contentId, filename, contentType, base64 }) => ({
+          content: base64,
+          filename,
+          contentType,
+          contentId,
+        })),
       },
       idempotencyKey ? { idempotencyKey } : undefined,
     );

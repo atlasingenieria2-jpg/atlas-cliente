@@ -2,7 +2,7 @@
 // lives here as plain values (skill resend-email). Templates read ONLY from this object:
 // never hardcode a color, brand name or footer text inside a template.
 // Colors are the tokens of src/app/globals.css converted to hex (oklch is not supported
-// by email clients). The logo URL isn't here: it depends on the environment (logoUrl prop).
+// by email clients). The logo isn't here: it's an inline attachment the sender passes (logoUrl prop).
 // Relative import: the preview (pnpm email:dev) does not resolve the @/ alias.
 import { site } from "../../../../content/site";
 

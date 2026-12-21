@@ -29,8 +29,6 @@ export const env = createEnv({
     RESEND_FROM_EMAIL: z.string().trim().regex(SENDER, "Use address@domain or Name <address@domain>").optional(),
     // Inbox that receives the contact form (production: proyectos@atlasingenieria.co)
     CONTACT_TO_EMAIL: z.email().optional(),
-    // Local only: public PNG of the logo. Unset: <NEXT_PUBLIC_BASE_URL>/email/logo.png
-    EMAIL_LOGO_URL: httpsUrl.optional(),
 
     // Upstash Redis (T5.1): rate limit of the contact form
     UPSTASH_REDIS_REST_URL: httpsUrl.optional(),

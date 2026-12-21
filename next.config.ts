@@ -9,7 +9,8 @@ const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // A page this site opens (or that opens it) gets no handle on its window. No
-  // Cross-Origin-Resource-Policy: webmails load the email's logo (/email/logo.png) from here
+  // Cross-Origin-Resource-Policy: emails sent before 2026-12-20 load their logo (/email/logo.png)
+  // from here (newer ones carry it inline)
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   // No browsing-topics: Chrome no longer recognizes it and warns in the console (T6.4)
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
