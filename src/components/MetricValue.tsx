@@ -7,7 +7,7 @@ type Props = {
   children: ReactNode;
 };
 
-// The value of a Metric: "+850.000 m²", the plus at the size of the figure and the unit at half
+// The value of a Metric: "+100.000 m²", the plus at the size of the figure and the unit at half
 // size after a narrow no-break space. Shared by Metric (static) and MetricCountUp (its counting
 // layer), so both layers set the same text
 export function MetricValue({ prefix, unit, children }: Props) {

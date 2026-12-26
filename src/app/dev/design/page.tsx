@@ -107,7 +107,7 @@ export default function DesignPage() {
     ["h3", "Archivo 100 % · 500 · 20 → 24 px", "type-h3", bridge.shortTitle],
     ["lead", "Archivo 100 % · 400 · 18 → 20 px", "type-lead", site.tagline],
     ["body", "Archivo 100 % · 400 · 16 → 17 px", "type-body", services[1].description],
-    ["figure", "Archivo 120 % · 500 · 24 → 48 px (menos bajo 360) · tabular", "type-figure", "+850.000"],
+    ["figure", "Archivo 120 % · 500 · 24 → 48 px (menos bajo 360) · tabular", "type-figure", "+100.000"],
     ["small", "Archivo 100 % · 400 · 14 px", "type-small", "© OpenStreetMap · Política de datos"],
     ["mono", "JetBrains Mono · 13 px · datos con unidades", "type-mono", heroModelData(bridgeModel).join(" · ")],
     ["label", "JetBrains Mono · 12 px · mayúsculas, sin unidades", "type-label", "Área construida · NSR-10"],

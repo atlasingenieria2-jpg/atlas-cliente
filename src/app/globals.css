@@ -221,7 +221,7 @@
   line-height: 1.6;
   text-wrap: pretty;
 }
-/* The second term of min() only bites below 360 px: "+850.000 m²" (5.8 em) must fit its cell of
+/* The second term of min() only bites below 360 px: "+100.000 m²" (5.8 em) must fit its cell of
    the 2 × 2 stats band, (100vw − 40 px margins) / 2 − 12 px of padding, down to 320 px. It is
    never the smaller term from 360 px up, so the scale from 360 to 1440 px is unchanged */
 @utility type-figure {

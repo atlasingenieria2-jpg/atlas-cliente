@@ -12,7 +12,7 @@ export function Stats() {
       <h2 id="stats-title" className="sr-only">
         Atlas en cifras
       </h2>
-      {/* In a row, the first column is wider: "+850.000 m²" is twice as long as the rest, and
+      {/* In a row, the first column is wider: "+100.000 m²" is twice as long as the rest, and
           with four equal columns it nearly touches its divider while the others stay empty */}
       <dl className="container-page grid grid-cols-2 xl:grid-cols-[1.3fr_repeat(3,1fr)]">
         {stats.map((stat, index) => (

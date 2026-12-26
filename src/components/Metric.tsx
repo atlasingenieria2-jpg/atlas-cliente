@@ -5,9 +5,9 @@ import { MetricValue } from "./MetricValue";
 
 type Props = {
   value: number;
-  /** "+850.000": the plus at the size of the figure */
+  /** "+100.000": the plus at the size of the figure */
   prefix?: "+";
-  /** Set at half size after a narrow no-break space: "+850.000 m²" */
+  /** Set at half size after a narrow no-break space: "+100.000 m²" */
   unit?: string;
   /** Mono label under the value: words only, never units */
   label: string;
